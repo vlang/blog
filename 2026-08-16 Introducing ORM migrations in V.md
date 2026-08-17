@@ -1,5 +1,3 @@
-# Introducing ORM migrations in V
-
 Database schemas change with applications. A new feature needs a table, an existing column needs a
 new index, or a relationship needs a foreign key. Those changes have to happen in the same order on
 developer machines, test systems, and production databases.
