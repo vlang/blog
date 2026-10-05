@@ -1,0 +1,23 @@
+{
+  "vc_seeds": {
+    "interface": "4a1ba4d772f19c2752c9850d3b5421c71f54a4d6",
+    "option": "9d59c143b6a68fc179d8b9f8eabe43e326653e16"
+  },
+  "initial_seed_c_compiler": "Apple Clang 21, -O0 -w -DCUSTOM_DEFINE_v1_fallback -lm -lpthread",
+  "final_compiler_build_command": [
+    "./v",
+    "-no-parallel",
+    "-nocache",
+    "-gc",
+    "none",
+    "-prealloc",
+    "-cc",
+    "tcc",
+    "-o",
+    "v.next",
+    "self"
+  ],
+  "final_compiler_installation": "Rename v.next to v after a successful self-build.",
+  "tinycc_sha256": "63d6696349fc3cbd1905e89e60fb169e6d2904036c625867c087a9f030bea5c5",
+  "initial_seed_note": "Historical interface revisions also used a classic VC seed as v1_fallback for tool bootstrap. V3 benchmark workloads run without compatibility fallback; initial bootstrap steps are outside the measured commands."
+}

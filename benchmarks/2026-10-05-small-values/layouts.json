@@ -1,0 +1,62 @@
+{
+  "architecture": "arm64",
+  "backend": "V3 C",
+  "probe": "layout.v",
+  "note": "Map layouts were independently probed. The map-after compiler generated this probe successfully, but did not self-build in this setup and is excluded from compiler RSS measurements. Classic interface sizes in the article are sourced from PR #28451, rather than these V3 probes.",
+  "checkpoints": {
+    "interface-before": {
+      "commit": "980cf563407f4de924bd0c3f181ff9dba1b04cbc",
+      "sizes_bytes": {
+        "map": 144,
+        "interface": 32,
+        "option_u64": 80,
+        "option_string": 96
+      }
+    },
+    "interface-after": {
+      "commit": "cc90540c3ae0330fa9ac2f7f7f8d785f4852593e",
+      "sizes_bytes": {
+        "map": 144,
+        "interface": 16,
+        "option_u64": 64,
+        "option_string": 80
+      }
+    },
+    "map-before": {
+      "commit": "e231bc95a0a1c7bdf39526dde43104130010c494",
+      "sizes_bytes": {
+        "map": 144,
+        "interface": 16,
+        "option_u64": 64,
+        "option_string": 80
+      }
+    },
+    "map-after": {
+      "commit": "d4d4aff675fc6c2d99713ac41ae509b8e1b2c498",
+      "sizes_bytes": {
+        "map": 8,
+        "interface": 16,
+        "option_u64": 64,
+        "option_string": 80
+      }
+    },
+    "option-before": {
+      "commit": "0c41fadbef173ac6d461848fa8c19f8870fb21c0",
+      "sizes_bytes": {
+        "map": 8,
+        "interface": 16,
+        "option_u64": 64,
+        "option_string": 80
+      }
+    },
+    "option-after": {
+      "commit": "54e680ab7002884e9821aa4096252228fabe77a5",
+      "sizes_bytes": {
+        "map": 8,
+        "interface": 16,
+        "option_u64": 16,
+        "option_string": 32
+      }
+    }
+  }
+}

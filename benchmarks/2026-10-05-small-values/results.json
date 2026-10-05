@@ -1,0 +1,297 @@
+{
+  "metadata": {
+    "date": "2026-10-05",
+    "cpu": "Apple M5 Max",
+    "architecture": "arm64",
+    "ram_bytes": 137438953472,
+    "os": "macOS 26.5 (25F71)",
+    "c_compiler": "Bundled TinyCC 0.9.28rc 2026-07-24 HEAD@85ba3ae8 (AArch64 Darwin); identical artifacts in every checkout",
+    "option_record_c_compiler": "Apple Clang 21.0.0 (clang-2100.1.1.101)",
+    "compiler_build_flags": [
+      "-no-parallel",
+      "-nocache",
+      "-gc",
+      "none",
+      "-prealloc",
+      "-cc",
+      "tcc"
+    ],
+    "workload_flags": [
+      "-no-parallel",
+      "-nocache",
+      "-gc",
+      "none",
+      "-prealloc",
+      "-cc",
+      "tcc"
+    ],
+    "measurement": "/usr/bin/time -l; maximum resident set size in bytes",
+    "protocol": "One unrecorded warm-up per checkpoint, then three serial measured full builds per checkpoint. The order of the four checkpoints reverses each iteration. The host also runs unrelated background work. Times are retained for audit, without speed claims.",
+    "checkpoints": {
+      "interface-before": "980cf563407f4de924bd0c3f181ff9dba1b04cbc",
+      "interface-after": "cc90540c3ae0330fa9ac2f7f7f8d785f4852593e",
+      "option-before": "0c41fadbef173ac6d461848fa8c19f8870fb21c0",
+      "option-after": "54e680ab7002884e9821aa4096252228fabe77a5"
+    },
+    "compiler_versions": {
+      "interface-before": "V 0.5.2",
+      "interface-after": "V 0.5.2",
+      "option-before": "V 0.5.2 0c41fad",
+      "option-after": "V 0.5.2 54e680a"
+    },
+    "compiler_sha256": {
+      "interface-before": "8397bf776917ad9aa43767d0a49d98e93f0a2e13ef9bb9d2f16ebf1c64ce21e8",
+      "interface-after": "2c74fd12e2fb87d480d35a0bb2693177535092981b9f2137d945267f4793c904",
+      "option-before": "8ec3854be978a0d40638f41dd5597d330423995cfb761b7cd8441ef4b78dfcda",
+      "option-after": "3574bdcb2c9fa3885c88504db16b0dd7cfa1c810ae2b34c305a7a5c723f0746c"
+    },
+    "layouts_bytes": {
+      "interface-before": {
+        "map": 144,
+        "interface": 32,
+        "option_u64": 80,
+        "option_string": 96
+      },
+      "interface-after": {
+        "map": 144,
+        "interface": 16,
+        "option_u64": 64,
+        "option_string": 80
+      },
+      "option-before": {
+        "map": 8,
+        "interface": 16,
+        "option_u64": 64,
+        "option_string": 80
+      },
+      "option-after": {
+        "map": 8,
+        "interface": 16,
+        "option_u64": 16,
+        "option_string": 32
+      }
+    },
+    "map_measurement_limitation": "The exact immediate post-map V3 snapshot d4d4aff675 could not self-build with this setup: bootstrap fallback required a missing vc/v.c. No compiler RSS reduction is attributed to the map change alone. Its layout was independently probed as 8 bytes; its parent layout was 144 bytes.",
+    "period_comparison_note": "The period_overall result compares different source trees from September 9 and September 30. It includes other compiler changes, such as arena page reclamation and the removal of the V1 compatibility compiler. It does not isolate these three layout changes.",
+    "benchmark_sources_sha256": {
+      "measure.py": "a37511242525aaae74e30c28b071eb301693268c2d32549108ae6ffceaabc8ef",
+      "layout.v": "ca66de828d803faebac8d3ef433f597d3313524341c88780e6647d199551176a",
+      "option_records.v": "c82faa831efc6b29358ae506d750704f07c9296bb20ee8db9f295b8a463ae803",
+      "checkpoints.json": "5d62194a72ce3d0ff020e0fbf208203fc7247ec34a80f47fad018847e640ea4a"
+    }
+  },
+  "summary": {
+    "interface": {
+      "before": {
+        "median_peak_rss_bytes": 2415656960,
+        "min_peak_rss_bytes": 2406547456,
+        "max_peak_rss_bytes": 2415853568,
+        "runs": 3
+      },
+      "after": {
+        "median_peak_rss_bytes": 2408235008,
+        "min_peak_rss_bytes": 2407809024,
+        "max_peak_rss_bytes": 2408988672,
+        "runs": 3
+      },
+      "saved_bytes": 7421952,
+      "saved_percent": 0.30724362452523063
+    },
+    "option": {
+      "before": {
+        "median_peak_rss_bytes": 2669854720,
+        "min_peak_rss_bytes": 2669592576,
+        "max_peak_rss_bytes": 2669903872,
+        "runs": 3
+      },
+      "after": {
+        "median_peak_rss_bytes": 2614231040,
+        "min_peak_rss_bytes": 2614214656,
+        "max_peak_rss_bytes": 2614296576,
+        "runs": 3
+      },
+      "saved_bytes": 55623680,
+      "saved_percent": 2.083397256911417
+    },
+    "period_overall": {
+      "before": {
+        "median_peak_rss_bytes": 2415656960,
+        "min_peak_rss_bytes": 2406547456,
+        "max_peak_rss_bytes": 2415853568,
+        "runs": 3
+      },
+      "after": {
+        "median_peak_rss_bytes": 2614231040,
+        "min_peak_rss_bytes": 2614214656,
+        "max_peak_rss_bytes": 2614296576,
+        "runs": 3
+      },
+      "saved_bytes": -198574080,
+      "saved_percent": -8.220293000542593
+    },
+    "option_records": {
+      "before": {
+        "median_peak_rss_bytes": 321650688,
+        "min_peak_rss_bytes": 321650688,
+        "max_peak_rss_bytes": 321650688,
+        "runs": 3
+      },
+      "after": {
+        "median_peak_rss_bytes": 81625088,
+        "min_peak_rss_bytes": 81608704,
+        "max_peak_rss_bytes": 81625088,
+        "runs": 3
+      },
+      "saved_bytes": 240025600,
+      "saved_percent": 74.62306438467807
+    }
+  },
+  "runs": [
+    {
+      "checkpoint": "option-after",
+      "commit": "54e680ab7002884e9821aa4096252228fabe77a5",
+      "workload": "full_build",
+      "iteration": 1,
+      "peak_rss_bytes": 2614214656,
+      "elapsed_seconds": 97.54,
+      "built_compiler_version": "V 0.5.2 54e680a"
+    },
+    {
+      "checkpoint": "option-before",
+      "commit": "0c41fadbef173ac6d461848fa8c19f8870fb21c0",
+      "workload": "full_build",
+      "iteration": 1,
+      "peak_rss_bytes": 2669854720,
+      "elapsed_seconds": 93.09,
+      "built_compiler_version": "V 0.5.2 0c41fad"
+    },
+    {
+      "checkpoint": "interface-after",
+      "commit": "cc90540c3ae0330fa9ac2f7f7f8d785f4852593e",
+      "workload": "full_build",
+      "iteration": 1,
+      "peak_rss_bytes": 2407809024,
+      "elapsed_seconds": 72.57,
+      "built_compiler_version": "V 0.5.2"
+    },
+    {
+      "checkpoint": "interface-before",
+      "commit": "980cf563407f4de924bd0c3f181ff9dba1b04cbc",
+      "workload": "full_build",
+      "iteration": 1,
+      "peak_rss_bytes": 2415656960,
+      "elapsed_seconds": 82.87,
+      "built_compiler_version": "V 0.5.2"
+    },
+    {
+      "checkpoint": "interface-before",
+      "commit": "980cf563407f4de924bd0c3f181ff9dba1b04cbc",
+      "workload": "full_build",
+      "iteration": 2,
+      "peak_rss_bytes": 2406547456,
+      "elapsed_seconds": 65.57,
+      "built_compiler_version": "V 0.5.2"
+    },
+    {
+      "checkpoint": "interface-after",
+      "commit": "cc90540c3ae0330fa9ac2f7f7f8d785f4852593e",
+      "workload": "full_build",
+      "iteration": 2,
+      "peak_rss_bytes": 2408235008,
+      "elapsed_seconds": 98.24,
+      "built_compiler_version": "V 0.5.2"
+    },
+    {
+      "checkpoint": "option-before",
+      "commit": "0c41fadbef173ac6d461848fa8c19f8870fb21c0",
+      "workload": "full_build",
+      "iteration": 2,
+      "peak_rss_bytes": 2669903872,
+      "elapsed_seconds": 112.74,
+      "built_compiler_version": "V 0.5.2 0c41fad"
+    },
+    {
+      "checkpoint": "option-after",
+      "commit": "54e680ab7002884e9821aa4096252228fabe77a5",
+      "workload": "full_build",
+      "iteration": 2,
+      "peak_rss_bytes": 2614296576,
+      "elapsed_seconds": 110.66,
+      "built_compiler_version": "V 0.5.2 54e680a"
+    },
+    {
+      "checkpoint": "option-after",
+      "commit": "54e680ab7002884e9821aa4096252228fabe77a5",
+      "workload": "full_build",
+      "iteration": 3,
+      "peak_rss_bytes": 2614231040,
+      "elapsed_seconds": 101.71,
+      "built_compiler_version": "V 0.5.2 54e680a"
+    },
+    {
+      "checkpoint": "option-before",
+      "commit": "0c41fadbef173ac6d461848fa8c19f8870fb21c0",
+      "workload": "full_build",
+      "iteration": 3,
+      "peak_rss_bytes": 2669592576,
+      "elapsed_seconds": 98.62,
+      "built_compiler_version": "V 0.5.2 0c41fad"
+    },
+    {
+      "checkpoint": "interface-after",
+      "commit": "cc90540c3ae0330fa9ac2f7f7f8d785f4852593e",
+      "workload": "full_build",
+      "iteration": 3,
+      "peak_rss_bytes": 2408988672,
+      "elapsed_seconds": 111.06,
+      "built_compiler_version": "V 0.5.2"
+    },
+    {
+      "checkpoint": "interface-before",
+      "commit": "980cf563407f4de924bd0c3f181ff9dba1b04cbc",
+      "workload": "full_build",
+      "iteration": 3,
+      "peak_rss_bytes": 2415853568,
+      "elapsed_seconds": 120.09,
+      "built_compiler_version": "V 0.5.2"
+    }
+  ],
+  "option_record_runs": [
+    {
+      "checkpoint": "option-after",
+      "iteration": 1,
+      "peak_rss_bytes": 81608704,
+      "output": "records=5000000 record_bytes=16 sum=12499997500000"
+    },
+    {
+      "checkpoint": "option-before",
+      "iteration": 1,
+      "peak_rss_bytes": 321650688,
+      "output": "records=5000000 record_bytes=64 sum=12499997500000"
+    },
+    {
+      "checkpoint": "option-before",
+      "iteration": 2,
+      "peak_rss_bytes": 321650688,
+      "output": "records=5000000 record_bytes=64 sum=12499997500000"
+    },
+    {
+      "checkpoint": "option-after",
+      "iteration": 2,
+      "peak_rss_bytes": 81625088,
+      "output": "records=5000000 record_bytes=16 sum=12499997500000"
+    },
+    {
+      "checkpoint": "option-after",
+      "iteration": 3,
+      "peak_rss_bytes": 81625088,
+      "output": "records=5000000 record_bytes=16 sum=12499997500000"
+    },
+    {
+      "checkpoint": "option-before",
+      "iteration": 3,
+      "peak_rss_bytes": 321650688,
+      "output": "records=5000000 record_bytes=64 sum=12499997500000"
+    }
+  ]
+}
