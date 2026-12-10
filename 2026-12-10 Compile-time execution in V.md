@@ -160,8 +160,7 @@ fn main() {
 }
 ```
 
-If the assertion fails, the program does not compile (see
-[Failures stop compilation](#18-failures-stop-compilation) below).
+If the assertion fails, the program does not compile (see section 18 below).
 
 ## 5. Array sizes and enum values
 
