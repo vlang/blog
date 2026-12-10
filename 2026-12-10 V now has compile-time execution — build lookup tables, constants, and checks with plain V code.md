@@ -9,40 +9,34 @@ This makes it easy to build lookup tables, derive constants, size arrays, and va
 the program is even linked, without a separate code generator, a build script, or a macro
 language. It is the same V you already write.
 
-The feature landed in three pull requests:
-[#33451](https://github.com/vlang/v/pull/33451) added opt-in compile-time execution,
-[#33456](https://github.com/vlang/v/pull/33456) fixed the remaining review findings, and
-[#33458](https://github.com/vlang/v/pull/33458) added formatted and aggregate strings.
+The feature landed in four pull requests:
+[#33451](https://github.com/vlang/v/pull/33451) added compile-time execution behind a flag,
+[#33456](https://github.com/vlang/v/pull/33456) fixed the remaining review findings,
+[#33458](https://github.com/vlang/v/pull/33458) added formatted and aggregate strings, and
+[#33727](https://github.com/vlang/v/pull/33727) enabled it by default in the regular compiler.
 The reference documentation is
 [`doc/meta.md`](https://github.com/vlang/v/blob/master/doc/meta.md).
 
-Every example below is a complete program. Each was compiled and run with `v -meta run`
+Every example below is a complete program. Each was compiled and run with a plain `v run`
 on current master, and its assertions pass.
 
-## Turning it on
+## No flags needed
 
-Compile-time execution is opt-in. Pass `-meta` before the subcommand or file:
+Compile-time execution is part of the regular compiler. There is no flag to pass and no extra
+tool to install:
 
 ```sh
-v -meta run main.v
-v -meta -o program main.v
-v -meta -meta-limit 5000000 main.v   # raise the evaluation budget
+v run main.v
+v -o program main.v
+v -meta-limit 5000000 main.v   # optionally raise the evaluation budget
 ```
 
-The evaluator lives in a separate helper compiler, `vmeta`. The first `-meta` build compiles
-it and caches it with V's other optional tools. Later builds reuse it until its sources or build
-configuration change. The regular `v` binary does not carry the interpreter, so builds that do not
-use the feature pay nothing for it.
+The compiler looks for compile-time requests after resolving imports, and runs the evaluator
+only when it finds one. Programs that do not use `$comptime` or `@[comptime]` compile as before.
 
-Without the flag, an explicit `$comptime` is a compilation error rather than a silent runtime
-fallback:
-
-```text
-main.v:8:16: error: `$comptime` requires `-meta`
-    6 | }
-    7 |
-    8 | const answer = $comptime(fib(12))
-```
+The first version of the feature required a `-meta` flag and a separately built `vmeta` helper.
+Both are gone. If you tried an earlier build, drop the flag: current V rejects `-meta` as an
+unknown option.
 
 ## 1. Explicit evaluation
 
@@ -78,8 +72,8 @@ compile-time expressions, so normal unused-code elimination removes it.
 
 ## 2. Functions marked `@[comptime]`
 
-If a function exists mainly to prepare constant data, mark it with `@[comptime]`. With `-meta`,
-any constant or enum initializer that calls it is evaluated during compilation, with no
+If a function exists mainly to prepare constant data, mark it with `@[comptime]`. Any
+constant or enum initializer that calls it is evaluated during compilation, with no
 `$comptime` at the call site.
 
 ```v
@@ -105,7 +99,7 @@ fn main() {
 
 The attribute only affects constant and enum initializers. `twice(5)` inside `main` is still an
 ordinary runtime call. Use `$comptime(...)` at a particular call site if you need evaluation
-there. Without `-meta`, `@[comptime]` keeps its previous behavior.
+there.
 
 ## 3. Whole initializers, normal evaluation order
 
@@ -757,7 +751,7 @@ an invalid argument, an inaccessible declaration, or an ill-typed branch legal.
 Evaluation is bounded, so a bug in compile-time code cannot hang your build:
 
 - **1,000,000 evaluation steps** per expression by default. Raise the budget with
-  `-meta-limit`, e.g. `v -meta -meta-limit 5000000 main.v`.
+  `-meta-limit`, e.g. `v -meta-limit 5000000 main.v`.
 - **64 recursive call frames.**
 - **16 MiB** per string result, including padding and repeated text.
 
@@ -766,8 +760,8 @@ does not run your `init` functions or `main`.
 
 ## What it does not do
 
-`-meta` evaluates *values* from pure V code. By design, the following are rejected with a
-diagnostic:
+Compile-time execution evaluates *values* from pure V code. By design, the following are
+rejected with a diagnostic:
 
 - runtime parameters and runtime local variables;
 - mutable globals;
@@ -776,7 +770,8 @@ diagnostic:
   your program;
 - function values and other execution-only objects as results;
 - layout queries for `-os cross` or for compiler-dependent layouts such as empty structs;
-- `-meta` combined with `-check-overflow`, until the evaluator implements overflow panics;
+- compile-time requests in a `-check-overflow` build, until the evaluator implements overflow
+  panics (programs without `$comptime` can still use the option);
 - conversions of `IError`-implementing type aliases to interfaces.
 
 Type-valued functions and an AST macro API are outside this feature. `$comptime` produces values,
@@ -785,8 +780,8 @@ is still the tool to use.
 
 ## What's next
 
-`$comptime` is built on V's `eval` backend, an interpreter for V. The next step is already in
-progress: [#33468](https://github.com/vlang/v/pull/33468) adds the runtime foundations for using
+`$comptime` is built on V's `eval` backend, an interpreter for V. The next step has already
+started: [#33468](https://github.com/vlang/v/pull/33468) added the runtime foundations for using
 the same interpreter on much larger programs, with mutable storage identity, runtime type
 information, native memory, files, and processes. Its goal is to interpret the V compiler itself.
 These capabilities belong to the runtime evaluator. Compile-time evaluation keeps the restrictions
@@ -798,7 +793,7 @@ Update V and run any of the examples:
 
 ```sh
 v up
-v -meta run main.v
+v run main.v
 ```
 
 The full reference, including all the rules above, is in
