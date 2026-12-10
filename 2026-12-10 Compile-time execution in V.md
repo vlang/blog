@@ -3,7 +3,7 @@ and the compiler evaluates it, checks the result, and writes the resulting *valu
 generated program. Loops, recursion, generics, closures, methods, arrays, maps, structs, Options,
 Results, custom errors, and string formatting all work inside the evaluator.
 
-![Compile-time execution in V: explicit evaluation, attributed functions, and whole initializers](images/2026-12-10-compile-time-execution.png)
+![Explicit evaluation, attributed functions, and whole initializers in V](images/2026-12-10-compile-time-execution-cards.png)
 
 This makes it easy to build lookup tables, derive constants, size arrays, and validate data before
 the program is even linked, without a separate code generator, a build script, or a macro
