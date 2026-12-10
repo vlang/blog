@@ -20,24 +20,6 @@ The reference documentation is
 Every example below is a complete program. Each was compiled and run with a plain `v run`
 on current master, and its assertions pass.
 
-## No flags needed
-
-Compile-time execution is part of the regular compiler. There is no flag to pass and no extra
-tool to install:
-
-```sh
-v run main.v
-v -o program main.v
-v -meta-limit 5000000 main.v   # optionally raise the evaluation budget
-```
-
-The compiler looks for compile-time requests after resolving imports, and runs the evaluator
-only when it finds one. Programs that do not use `$comptime` or `@[comptime]` compile as before.
-
-The first version of the feature required a `-meta` flag and a separately built `vmeta` helper.
-Both are gone. If you tried an earlier build, drop the flag: current V rejects `-meta` as an
-unknown option.
-
 ## 1. Explicit evaluation
 
 `$comptime(expression)` requires the expression to be evaluated during compilation. The functions
