@@ -1,5 +1,7 @@
 What if, instead of testing a function with a handful of inputs, you could ask V to prove that it behaves correctly for every input permitted by its specification?
 
+![Finding an overflow, proving a postcondition, and proving array bounds with v verify](images/2026-12-11-formal-verification-cards.png)
+
 That is the idea behind the new experimental formal verification support in V. Three pull requests merged on December 10–11 bring native function contracts, stronger static safety checks, and verification of supported functions across real V modules to `master`.
 
 You write ordinary V code, describe what a function must guarantee, and run `v verify`. An external solver then looks for a mathematical counterexample. If none exists within the modeled semantics, the corresponding property is proved.
