@@ -212,9 +212,13 @@ Real projects inevitably contain features outside the current verification subse
 
 There were already examples in V's own standard library at the time of the December 11 launch. The follow-up PR reports that `math.bits.reverse_bytes_16`, `math.bits.ones_count_8_default`, and `math.bits.len_8` passed their generated obligations with both supported solvers. The reported Z3 run on `encoding.base64` also proved all 24 obligations generated for the helpers `assemble32` and `assemble64`. These are individual function results, not a proof of either entire module.
 
-![v verify function coverage: math.bits 23 functions checked, 71 skipped; encoding.base64 2 checked, 17 skipped](images/2026-12-13-verify-coverage.png)
+Later on December 13, [#34077](https://github.com/vlang/v/pull/34077) extended the verifier to every function in `math.bits`. It evaluates statement `$if` chains for the host target and checks each declaration in `bits.v`, `bits.c.v` and `bits.arm64.v` separately. It also models the GCC/Clang bit-counting builtins and the arm64 multiply instructions, and expands loops without invariants up to a bound. Multiple returns, `panic` and float bit reinterpretation are now supported too. The module total dropped from 94 to 82 functions because C function prototypes, which have no V body, are no longer counted.
 
-*Coverage on V master as of December 13 (`v verify` with Z3).*
+Full coverage means every function is translated and checked, not that every check passes. 28 obligations in `math.bits` still fail, because the library intentionally wraps integers in carry chains and in tricks such as `x & -x`, which the verifier's no-overflow policy rejects. On amd64 hosts, the x86 assembly in `bits.amd64.v` is still skipped.
+
+![v verify function coverage: math.bits 82 functions checked, 0 skipped; encoding.base64 2 checked, 17 skipped](images/2026-12-13-verify-coverage-math-bits.png)
+
+*Coverage on V master as of December 13, after #34077 (`v verify` with Z3 on an arm64 Mac).*
 
 ## Under the hood: SMT solvers
 
