@@ -2,7 +2,9 @@ What if, instead of testing a function with a handful of inputs, you could ask V
 
 ![Finding an overflow, proving a postcondition, and proving array bounds with v verify](images/2026-12-11-formal-verification-cards.png)
 
-That is the idea behind the new experimental formal verification support in V. Three pull requests merged on December 10–11 bring native function contracts, stronger static safety checks, and verification of supported functions across real V modules to `master`.
+That is the idea behind the new experimental formal verification support in V. Three pull requests merged on December 10–11 brought native function contracts, stronger static safety checks, and verification of supported functions across real V modules to `master`. Follow-up work on December 12–13 extends this to inductive loop invariants, direct recursion, mutable data, floating-point arithmetic, and even a first step toward verifying the C backend's output.
+
+*Updated December 13, 2026, to reflect the latest merged verifier changes.*
 
 You write ordinary V code, describe what a function must guarantee, and run `v verify`. An external solver then looks for a mathematical counterexample. If none exists within the modeled semantics, the corresponding property is proved.
 
@@ -43,7 +45,9 @@ Rather than trying a selection of numbers, the verifier reasons symbolically abo
 
 Contracts also work without formal verification. Ordinary builds using the standard C backend check preconditions at function entry and postconditions at every normal return, including early returns. Return expressions are evaluated only once, and postconditions run after user `defer` blocks. With `-prod`, contract expressions are still type-checked, but the generated runtime checks are removed.
 
-Compiling a contract is not the same as proving it. Static verification is an explicit step.
+This is Design by Contract as a specification mechanism, combined with deductive formal verification. The contracts describe what must be proved; the solver establishes whether those properties hold for every admissible input in the supported model. No handwritten proof terms are required. Compiling a contract alone does not establish a proof: static verification is an explicit step.
+
+For functions returning multiple scalar values, V now also supports [named return bindings](https://github.com/vlang/v/pull/33945), such as `(lo u32, hi u32)`, which can be referenced in `ensures` without changing the function's return ABI.
 
 ## Finding bugs without writing a specification
 
@@ -82,7 +86,7 @@ The verifier also generates checks for integer overflow and underflow, invalid d
 
 ## Proving array access is safe
 
-The second stage extends verification beyond scalars to immutable arrays, fixed arrays, and strings. Their lengths and indexed reads can participate in proofs, including inside contracts.
+The second stage extended verification beyond scalars to immutable arrays, fixed arrays, and strings. Their lengths and indexed reads can participate in proofs, including inside contracts. Subsequent changes also model supported local array writes, compound updates, appends, clones, and string concatenation.
 
 ```v
 module properties
@@ -102,6 +106,86 @@ The precondition excludes empty arrays. The verifier can then establish both tha
 Remove the precondition and an empty array becomes a counterexample. For more complicated indexed reads, diagnostics can show relevant lengths, indices, and observed elements.
 
 This is a useful foundation for reasoning about parsers, lookup tables, binary formats, and numerical routines. For now, however, a successful bounds proof does **not** remove runtime bounds checks or otherwise change the generated executable.
+
+## Proving loops and recursive functions
+
+Checking a loop a fixed number of times is useful, but what if the number of iterations depends on an input? V now supports [inductive loop invariants](https://github.com/vlang/v/pull/33942) in conditional loops. You can express an invariant using an ordinary assertion with the message `'invariant'`:
+
+```v
+module properties
+
+pub fn count_to(limit int) int
+	requires
+		limit >= 0
+	ensures
+		result == limit
+{
+	mut i := 0
+	for i < limit {
+		assert i >= 0, 'invariant'
+		assert i <= limit, 'invariant'
+		i += 1
+	}
+	return i
+}
+```
+
+The verifier proves that the invariants hold before the loop starts, that an arbitrary iteration preserves them, and that the invariants together with the false loop condition imply the postcondition. It also checks arithmetic safety inside the loop. There is no need to unroll the loop for each possible value of `limit`.
+
+This establishes partial correctness: if the loop terminates, its result satisfies the specification. General loop termination is not yet proved. The invariant annotations are ordinary assertions inside the loop at runtime, but the static proof also checks the loop head before entry and on exit. Small [literal range loops](https://github.com/vlang/v/pull/33906) can also be verified by exact unrolling within a bounded expansion budget.
+
+[Direct recursion](https://github.com/vlang/v/pull/33946) is supported too:
+
+```v
+module properties
+
+pub fn count(n int) int
+	requires
+		n >= 0
+	ensures
+		result == n
+{
+	if n == 0 {
+		return 0
+	}
+	return count(n - 1) + 1
+}
+```
+
+For each self-call, V proves that the first integer parameter strictly decreases and stays nonnegative. It can then use the function's contract as an induction hypothesis for the recursive call. This rules out infinite chains of direct self-calls and establishes the returned value, without enumerating all recursion depths. It does not prove sufficient stack space or termination of loops.
+
+## More of ordinary V
+
+The supported subset is expanding beyond integer functions and immutable arrays. Recent merged changes include:
+
+- [Plain structs and immutable methods](https://github.com/vlang/v/pull/33942), including scalar fields, copies, assignments, and method results.
+- [Scalar `match`](https://github.com/vlang/v/pull/33908) and [function-body `defer`](https://github.com/vlang/v/pull/33909), including deferred assertions and return snapshots.
+- [Mutable local arrays and strings](https://github.com/vlang/v/pull/33946), with bounds, contents, and length safety tracked across control flow.
+- [Local maps and scalar Option and Result calls](https://github.com/vlang/v/pull/33948), including membership, guarded lookups, fallbacks, and error propagation.
+- [Explicit scalar generic specializations, immutable interfaces, and `f32`/`f64` arithmetic](https://github.com/vlang/v/pull/34021). Floating-point proofs model IEEE 754 rounding, NaN, and signed zero, rather than treating floats as mathematical real numbers.
+- [Local references, heap aliases, private buffered channels, and isolated workers](https://github.com/vlang/v/pull/34028). V can track field writes through supported aliases, check buffer space and data availability, and reason about results from isolated `spawn`/`.wait()` calls.
+
+Each feature has a deliberately restricted scope. For example, proving a private channel send has space is not the same as proving a concurrent program free of races or deadlocks. See the [verification guide](https://github.com/vlang/v/blob/master/doc/formal_verification.md) for the exact supported forms.
+
+## A first step toward verifying generated C
+
+The latest changes also introduce an [optional C-backend translation check](https://github.com/vlang/v/pull/34038). Save this as `mix.v`:
+
+```v
+module main
+
+fn mix(x u32, y u32, z u32) u32 {
+	return (x ^ y) & ~z
+}
+```
+
+```sh
+v verify --check-c-backend mix.v
+```
+
+V asks its standard C backend to emit the function, parses the generated return expression according to C operator precedence, and asks the solver whether any inputs could make the V and C expressions produce different results.
+
+This is a narrow form of translation validation, currently restricted to a single unsigned `u32` or `u64` bitwise function with a supported return expression. It does not verify the C compiler, linking, machine code, or the entire V compiler. The same PR adds modeling of supported scalar `sizeof` expressions and an explicitly declared standard C `abs`, under the documented assumptions.
 
 ## From individual functions to real projects
 
@@ -126,9 +210,11 @@ Real projects inevitably contain features outside the current verification subse
 
 `--allow-skips` is available for incremental adoption, but an entirely skipped selection still cannot succeed.
 
-There are already examples in V's own standard library. The follow-up PR reports that `math.bits.reverse_bytes_16`, `math.bits.ones_count_8_default`, and `math.bits.len_8` passed their generated obligations with both supported solvers. The reported Z3 run on `encoding.base64` also proved all 24 obligations generated for the helpers `assemble32` and `assemble64`. These are individual function results, not a proof of either entire module.
+There were already examples in V's own standard library at the time of the December 11 launch. The follow-up PR reports that `math.bits.reverse_bytes_16`, `math.bits.ones_count_8_default`, and `math.bits.len_8` passed their generated obligations with both supported solvers. The reported Z3 run on `encoding.base64` also proved all 24 obligations generated for the helpers `assemble32` and `assemble64`. These are individual function results, not a proof of either entire module.
 
 ![v verify function coverage: math.bits 23 functions checked, 75 skipped; encoding.base64 2 checked, 17 skipped](images/2026-12-11-verify-coverage.png)
+
+*Coverage at the December 11 launch, before the subsequent verifier extensions.*
 
 ## Under the hood: SMT solvers
 
@@ -152,7 +238,7 @@ v verify --cache-dir .vproof-cache path/to/module
 
 The cache is a trusted local optimization, not a collection of independently checked proof certificates. Solver exhaustion and timeouts are inconclusive, never successful proofs.
 
-## Three PRs, one milestone
+## The initial milestone: three PRs
 
 The work reached `master` in two implementation stages, with a third PR completing their integration:
 
@@ -164,13 +250,17 @@ The work reached `master` in two implementation stages, with a third PR completi
 
 The last PR matters because #33766 merged into the feature branch just 19 seconds after #33668 merged into `master`. It was therefore not included in the original merge. #33803 brought that second stage into the main development branch.
 
-The follow-up reports passing all nine verifier test files and all four CLI test files, alongside real Z3 and cvc5 tests. Broader compiler testing remained incomplete, and the final integration PR did not perform a fresh compiler/runtime test run because of a disk-space limitation.
+The initial follow-up reported passing all nine verifier test files and all four CLI test files, alongside real Z3 and cvc5 tests. Broader compiler testing remained incomplete, and the final integration PR did not perform a fresh compiler/runtime test run because of a disk-space limitation.
+
+The December 13 follow-ups, including [#34028](https://github.com/vlang/v/pull/34028) and [#34038](https://github.com/vlang/v/pull/34038), report all 14 verifier test files passing with both Z3 and cvc5, and all four CLI test files passing. These are focused verifier and CLI test results, not a completed full compiler test run or an independent soundness audit.
 
 ## What comes next?
 
 This is an experimental verifier for a deliberately limited subset of V's standard C-backend semantics, not a formal verification of the compiler itself or a guarantee that every V program is bug-free.
 
-Loops and loop invariants, recursion and termination proofs, mutable containers, heap and pointer reasoning, floating-point proofs, and general method and generic-function verification are not yet supported. The static subset is narrower than the runtime contract language. The proof also depends on the correctness of V's type checker, verification translation, and selected solver; independent proof-certificate checking is not yet part of the workflow.
+General loop termination, mutual recursion, custom termination measures and `old(...)`/`decreases` clauses remain unsupported. So do unrestricted mutable parameters and shared storage, general pointer and heap safety, dynamic dispatch through interface parameters, general concurrency verification, and arbitrary generic or method contracts. Floating-point proofs assume separately rounded operations rather than fused or fast-math behavior. The static subset is narrower than the runtime contract language.
+
+The proof depends on the correctness of V's parser and type checker, verification translation, and selected solver, as well as the assumptions of the modeled semantics. Independent proof-certificate checking is not yet part of the workflow. Even the new optional C translation check covers only a small subset of generated C.
 
 Even with these limitations, the direction is exciting. V programmers can begin by specifying small, important functions in the same language they already use, prove their arithmetic and bounds safety, and compose those guarantees into larger modules. Tests remain essential, especially for code outside the supported subset and behavior not captured by contracts.
 
