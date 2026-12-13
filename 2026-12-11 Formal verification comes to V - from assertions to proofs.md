@@ -212,9 +212,9 @@ Real projects inevitably contain features outside the current verification subse
 
 There were already examples in V's own standard library at the time of the December 11 launch. The follow-up PR reports that `math.bits.reverse_bytes_16`, `math.bits.ones_count_8_default`, and `math.bits.len_8` passed their generated obligations with both supported solvers. The reported Z3 run on `encoding.base64` also proved all 24 obligations generated for the helpers `assemble32` and `assemble64`. These are individual function results, not a proof of either entire module.
 
-![v verify function coverage: math.bits 23 functions checked, 75 skipped; encoding.base64 2 checked, 17 skipped](images/2026-12-11-verify-coverage.png)
+![v verify function coverage: math.bits 23 functions checked, 71 skipped; encoding.base64 2 checked, 17 skipped](images/2026-12-13-verify-coverage.png)
 
-*Coverage at the December 11 launch, before the subsequent verifier extensions.*
+*Coverage on V master as of December 13 (`v verify` with Z3).*
 
 ## Under the hood: SMT solvers
 
