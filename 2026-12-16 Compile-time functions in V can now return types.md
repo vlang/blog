@@ -5,21 +5,7 @@ program. That post ended with a limitation: "Type-valued functions ... are outsi
 They aren't anymore. An `@[comptime]` function can now return a **type**, and `$comptime(...)`
 can be used anywhere a declaration needs one.
 
-```v
-@[comptime]
-fn word(bits int) type {
-	if bits <= 32 {
-		return u32
-	}
-	return u64
-}
-
-type Word = $comptime(word(32))
-
-struct Packet {
-	data $comptime(word(64))
-}
-```
+![A compile-time function that returns u32 or u64, used in a type alias and a struct field](images/2026-12-16-comptime-return-types.png)
 
 `Word` is an alias of `u32`, and `Packet.data` is a `u64`. The function is plain V: an `if`, two
 `return`s, and the return type `type`.
