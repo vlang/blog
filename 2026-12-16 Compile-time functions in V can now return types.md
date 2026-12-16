@@ -1,4 +1,4 @@
-Last week V got [compile-time execution](https://blog.vlang.io/post/46/v-now-has-compile-time-execution-build-lookup-tables-constants-and-checks-with-plain-v-code): wrap a call in
+Last week V got [compile-time execution](https://vlang.veery.blog/post/46/v-now-has-compile-time-execution-build-lookup-tables-constants-and-checks-with-plain-v-code): wrap a call in
 `$comptime(...)` and the compiler runs ordinary V code and writes the resulting *value* into your
 program. That post ended with a limitation: "Type-valued functions ... are outside this feature."
 
